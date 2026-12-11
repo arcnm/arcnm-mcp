@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.arcnm/arcnm-pay",
+  "title": "ARCNM pay",
+  "description": "CAD part manufacturing cost, EUR 0.89 per calculation: pay per call in USDC, no account",
+  "version": "1.2.0",
+  "repository": {
+    "url": "https://github.com/arcnm/arcnm-mcp",
+    "source": "github",
+    "id": "1419781691"
+  },
+  "websiteUrl": "https://arcnm.io/docs/pay-per-call",
+  "icons": [
+    {
+      "src": "https://arcnm.io/web-app-manifest-512x512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://arcnm.io/favicon.svg?v=6",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.arcnm.io/mcp-server/pay/mcp"
+    }
+  ]
+}

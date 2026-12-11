@@ -273,6 +273,15 @@ and `find_cost_drivers`.
 - *"Compare this bracket across our costing environments and tell me where to make it."*
 - *"What lot size gives the lowest total cost?"*
 
+## Registry manifests
+
+[`server.json`](server.json) is the MCP Registry manifest of `io.arcnm/arcnm`,
+version 5.0.0, the version the server runs.
+
+[`server-pay.json`](server-pay.json) is the manifest of `io.arcnm/arcnm-pay`,
+version 1.2.0, the version the pay server runs; the registry's latest entry
+for it is still 1.0.1.
+
 ## Support
 
 Questions and problems: [hello@arcnm.io](mailto:hello@arcnm.io), or open an
