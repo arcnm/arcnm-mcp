@@ -222,9 +222,9 @@ wants, or `all`; see [toolsets](https://arcnm.io/docs/mcp#toolsets).
 
 ## Prompts
 
-The server also ships 5 prompts that walk an agent through a whole job:
-`cost_a_part`, `compare_calculations`, `compare_environments`, `explain_cost`
-and `find_cost_drivers`.
+The server also ships 6 prompts that walk an agent through a whole job:
+`cost_a_part`, `compare_calculations`, `compare_environments`, `explain_cost`,
+`find_cost_drivers` and `calibrate_environment`.
 
 ## Try it
 
