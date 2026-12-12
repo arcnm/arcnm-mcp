@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.arcnm/arcnm",
+  "title": "ARCNM",
+  "description": "The physics backbone for AI: deterministic part costs from CAD. No number without a source.",
+  "version": "5.0.0",
+  "repository": {
+    "url": "https://github.com/arcnm/arcnm-mcp",
+    "source": "github",
+    "id": "1419781691"
+  },
+  "websiteUrl": "https://arcnm.io/docs/mcp",
+  "icons": [
+    {
+      "src": "https://arcnm.io/web-app-manifest-512x512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://arcnm.io/favicon.svg?v=6",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.arcnm.io/mcp-server/mcp"
+    }
+  ]
+}

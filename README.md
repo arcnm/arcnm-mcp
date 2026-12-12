@@ -1,7 +1,7 @@
 # ARCNM MCP server
 
 **Manufacturing should-cost from CAD and drawings, for your agent.** Connect
-ARCNM to Claude, GitHub Copilot, Cursor or any MCP client, and it can price a
+ARCNM to Claude, ChatGPT, GitHub Copilot, Cursor or any MCP client, and it can price a
 part from a STEP file or PDF drawing, explain what drives the cost, read the
 process plan, compare designs, lot sizes and costing environments, and nest
 sheet-metal orders. Every figure traces back to the physics that produced it.
@@ -27,7 +27,8 @@ account? Your agent can [pay per call](#pay-per-call-no-account) instead.
 ## Pay per call, no account
 
 ARCNM runs a second MCP server for agents without an ARCNM account. There is no
-sign-in: the agent pays for each calculation inside the tool call.
+sign-in: the agent pays for each calculation or supplier search inside the
+tool call.
 
 | | |
 |---|---|
@@ -38,19 +39,23 @@ sign-in: the agent pays for each calculation inside the tool call.
 
 Bought and catalogue parts are free. A price check is free and returns a
 binding offer that stands for 24 hours. A calculation that fails is never
-charged.
+charged. A supplier answer that lists no shop is charged; a refusal or a
+failure on our side is not. Every price on this server includes VAT.
 
 | Tool | What it does | Cost |
 |---|---|---|
 | `price_parts` | Prices one CAD file or several. Unpaid, it answers with the offer as a payment requirement; paid, with the result and a `result_token`. With no file, it lists the environments, parameters, limits and unit price. | EUR 0.89 per made part per environment, when paid |
 | `get_result` | A paid purchase: its status while it runs, then the summary and the receipt. | free |
 | `preview_cost` | The itemised cost sheet of a paid part or component at another lot size. | free |
+| `search_suppliers` | Finds manufacturing shops in [ARCNM Atlas](https://arcnm.io/atlas) that state they can make what you describe, by a question and/or search parameters. Unpaid, it answers with the offer; paid, with the shops and a `result_token`. | EUR 0.09 a search, when paid |
+| `match_suppliers` | Finds shops for a part, from its STEP file and optionally its PDF drawing: what the part needs, and the shops that state they can make it. | EUR 0.19 a part, EUR 0.49 with a drawing that has a text layer, when paid |
 
 **Paying.** The MCP server takes x402: USDC on Base. Your client signs the
-offer and calls `price_parts` again with the payment in `_meta["x402/payment"]`.
+offer and calls the same tool again with the payment in `_meta["x402/payment"]`.
 If your client can't attach a payment, pay the offer's `pay_url` over HTTP and
-read the result with `get_result`. A card pays over HTTP only, at
-`POST https://api.arcnm.io/api/v1/pay/price`, from 6 calculations per payment.
+read the result with `get_result`. A card pays for calculations over HTTP only,
+at `POST https://api.arcnm.io/api/v1/pay/price`, from 7 calculations
+(EUR 6.23) in one payment.
 
 Add it next to the account server, or on its own, for example in
 `.vscode/mcp.json`:
@@ -111,6 +116,14 @@ use an API key instead, send it as a header:
 ARCNM is in the [Claude connector directory](https://claude.ai/directory/arcnm).
 Add it there and sign in with your ARCNM account.
 
+### ChatGPT
+
+ARCNM is listed as a
+[ChatGPT app](https://chatgpt.com/plugins/plugin_asdk_app_6accf70b9d4481919f149996adaba0be).
+Add it there and sign in to ARCNM with OAuth; no API key to copy. You can also
+add ARCNM as a custom connector in ChatGPT's developer mode, with the URL
+`https://api.arcnm.io/mcp-server/mcp`.
+
 ### Claude Code
 
 ```bash
@@ -121,7 +134,7 @@ Then run `/mcp` in Claude Code to sign in. With an API key:
 
 ```bash
 claude mcp add --transport http arcnm https://api.arcnm.io/mcp-server/mcp \
-  --header "Authorization: Bearer $ARCNM_API_KEY"
+  --header "Authorization: Bearer $ARCNM_MCP_TOKEN"
 ```
 
 ### Cursor
@@ -139,7 +152,7 @@ In `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 ```
 
 Cursor opens the ARCNM sign-in. With an API key, add
-`"headers": { "Authorization": "Bearer ${env:ARCNM_API_KEY}" }`.
+`"headers": { "Authorization": "Bearer ${env:ARCNM_MCP_TOKEN}" }`.
 
 ### Any other MCP client
 
@@ -160,10 +173,22 @@ the scopes your agent needs:
 | Scope | Lets the agent |
 |---|---|
 | `parts:read` | read calculations, costs, process plans and costing environments |
-| `parts:write` | price parts (`upload_and_quote`, `quote_part`) and cancel a calculation |
+| `parts:write` | price parts (`upload_and_quote`, `quote_part`) and cancel a calculation; also covers what `setup:write` and `calibration:write` cover |
+| `setup:write` | set up and change a costing environment and what it prices with, with the `setup` toolset |
+| `calibration:write` | calibrate a costing environment from your own history, with the `calibration` toolset |
+| `suppliers:search` | search and match suppliers, with the `suppliers` toolset; each answer is charged to your prepaid balance, and no other scope covers it |
+| `uploads:read` | list and read your uploads |
 | `uploads:write` | upload files directly, with the `uploads` toolset |
 
 Your agent is only ever shown the tools its credential can use.
+
+**A grant can select a toolset too.** A client that sends no custom header,
+such as ARCNM installed from the Claude directory or as a ChatGPT app, reaches
+a toolset through the scopes you grant: a grant that names `setup:write` lists
+the `setup` toolset, one that names `calibration:write` the `calibration`
+toolset, and one that names `suppliers:search` the `suppliers` toolset, on top
+of the default tools. `parts:write` selects nothing extra. The consent screen
+leaves these three scopes unticked until you tick them.
 
 ## Tools
 
@@ -214,11 +239,26 @@ read and which ones change something, and can ask you first.
 | `list_environments` | The organization's costing environments. | read |
 | `check_quota` | The organization's remaining calculation quota. | read |
 
-None of these 18 deletes anything. More tools — direct uploads, parts, ranked
-cost drivers, costing environments and what-if adjustments, job nests for
-sheet metal, the materials and tooling catalog, calibration, folders — are
+None of these 18 deletes anything. More tools come in optional toolsets,
 listed when your client sends the `X-MCP-Toolsets` header with the toolsets it
-wants, or `all`; see [toolsets](https://arcnm.io/docs/mcp#toolsets).
+wants, or `all`, or when a grant names their scope (see above):
+
+| Toolset | What it adds |
+|---|---|
+| `uploads` | Direct uploads, and listing, retrying, cancelling and deleting them |
+| `calculations` | Calculations created and run separately, batches, assembly BOMs, cost scenarios, ranked cost drivers and `compare_environments` |
+| `parts` | Parts, revisions and datasets, including `list_parts` and `list_part_revisions` |
+| `environments` | Costing environments and what-if adjustments: rates, memberships, prices, cloning |
+| `nesting` | Job nests for sheet metal |
+| `catalog` | Materials and stock formats, your own raw-material items, the cutting-tool library, subcontractors, the machine library |
+| `calibration` | Calibration from your own history, and its accuracy run by run |
+| `setup` | A costing environment built from your own lists and settings, each write planned first |
+| `folders` | Folders, and moving parts between them |
+| `regional` | Costing environments by cost region: a region's reference values, the landed cost, what a re-price would move and what changed between two versions. Free reads |
+| `suppliers` | `search_suppliers` and `match_suppliers` for [ARCNM Atlas](https://arcnm.io/atlas): EUR 0.09 a search, EUR 0.19 a part or EUR 0.49 with a drawing that has a text layer, net of VAT, from your prepaid balance. Also two free reads of the suppliers matched to your calculation |
+| `account` | Who the calling credential is: its organization, scopes, plan and default costing environment |
+
+See [toolsets](https://arcnm.io/docs/mcp#toolsets) for every tool in each.
 
 ## Prompts
 
@@ -233,11 +273,21 @@ The server also ships 6 prompts that walk an agent through a whole job:
 - *"Compare this bracket across our costing environments and tell me where to make it."*
 - *"What lot size gives the lowest total cost?"*
 
+## Registry manifests
+
+[`server.json`](server.json) is the MCP Registry manifest of `io.arcnm/arcnm`,
+version 5.0.0, the version the server runs.
+
+[`server-pay.json`](server-pay.json) is the manifest of `io.arcnm/arcnm-pay`,
+version 1.2.0, the version the pay server runs; the registry's latest entry
+for it is still 1.0.1.
+
 ## Support
 
 Questions and problems: [hello@arcnm.io](mailto:hello@arcnm.io), or open an
 issue here. Documentation: [arcnm.io/docs/mcp](https://arcnm.io/docs/mcp).
 Runnable API examples: [arcnm/arcnm-examples](https://github.com/arcnm/arcnm-examples).
+Changelog: [arcnm.io/docs/changelog](https://arcnm.io/docs/changelog).
 
 ARCNM is built by [rattle mng GmbH](https://arcnm.io/legal-notice) in
 Überlingen, Germany.
