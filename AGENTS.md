@@ -38,7 +38,11 @@ There is no build and no test suite. Before you change a file:
   responses and `Idempotency-Key` replays cost nothing. Reading a result costs
   nothing.
 - Without an account, on the pay server: EUR 0.89 per calculation, VAT
-  included; a price check is free and returns a binding offer.
+  included; a price check is free and returns a binding offer. A supplier
+  search costs EUR 0.09 for up to 2 shops and EUR 0.02 for each further shop
+  it delivers; a match for a part EUR 0.19, or EUR 0.49 with a drawing that
+  has a text layer, for up to 3 shops and EUR 0.02 for each further shop asked
+  for; 25 at most.
 
 ## Where ARCNM is described
 

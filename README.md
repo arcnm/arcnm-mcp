@@ -34,7 +34,7 @@ tool call.
 |---|---|
 | **Endpoint** | `https://api.arcnm.io/mcp-server/pay/mcp` (Streamable HTTP, no key) |
 | **Registry** | `io.arcnm/arcnm-pay` in the [MCP Registry](https://registry.modelcontextprotocol.io) |
-| **Price** | EUR 0.89 per calculation, VAT included. One made part in one costing environment is one calculation |
+| **Price** | EUR 0.89 per calculation, VAT included. One made part in one costing environment is one calculation. Supplier answers from EUR 0.09, priced by the shops in them |
 | **Guide** | [arcnm.io/docs/pay-per-call](https://arcnm.io/docs/pay-per-call) |
 
 Bought and catalogue parts are free. A price check is free and returns a
@@ -47,8 +47,8 @@ failure on our side is not. Every price on this server includes VAT.
 | `price_parts` | Prices one CAD file or several. Unpaid, it answers with the offer as a payment requirement; paid, with the result and a `result_token`. With no file, it lists the environments, parameters, limits and unit price. | EUR 0.89 per made part per environment, when paid |
 | `get_result` | A paid purchase: its status while it runs, then the summary and the receipt. | free |
 | `preview_cost` | The itemised cost sheet of a paid part or component at another lot size. | free |
-| `search_suppliers` | Finds manufacturing shops in [ARCNM Atlas](https://arcnm.io/atlas) that state they can make what you describe, by a question and/or search parameters. Unpaid, it answers with the offer; paid, with the shops and a `result_token`. | EUR 0.09 a search, when paid |
-| `match_suppliers` | Finds shops for a part, from its STEP file and optionally its PDF drawing: what the part needs, and the shops that state they can make it. | EUR 0.19 a part, EUR 0.49 with a drawing that has a text layer, when paid |
+| `search_suppliers` | Finds manufacturing shops in [ARCNM Atlas](https://arcnm.io/atlas) that state they can make what you describe, by a question and/or search parameters. Unpaid, it answers with the offer and the first five shops free; paid, with the shops and a `result_token`. | EUR 0.09 for up to 2 shops and EUR 0.02 for each further shop it delivers (`limit` 1 to 25, default 2), when paid |
+| `match_suppliers` | Finds shops for a part, from its STEP file and optionally its PDF drawing: what the part needs, and the shops that state they can make it. | EUR 0.19 a part, EUR 0.49 with a drawing that has a text layer, for up to 3 shops; EUR 0.02 for each further shop asked for (`limit` 1 to 25, default 3), when paid |
 
 **Paying.** The MCP server takes x402: USDC on Base. Your client signs the
 offer and calls the same tool again with the payment in `_meta["x402/payment"]`.
@@ -255,7 +255,7 @@ wants, or `all`, or when a grant names their scope (see above):
 | `setup` | A costing environment built from your own lists and settings, each write planned first |
 | `folders` | Folders, and moving parts between them |
 | `regional` | Costing environments by cost region: a region's reference values, the landed cost, what a re-price would move and what changed between two versions. Free reads |
-| `suppliers` | `search_suppliers` and `match_suppliers` for [ARCNM Atlas](https://arcnm.io/atlas): EUR 0.09 a search, EUR 0.19 a part or EUR 0.49 with a drawing that has a text layer, net of VAT, from your prepaid balance. Also two free reads of the suppliers matched to your calculation |
+| `suppliers` | `search_suppliers` and `match_suppliers` for [ARCNM Atlas](https://arcnm.io/atlas): EUR 0.09 a search for up to 2 shops, EUR 0.19 a part or EUR 0.49 with a drawing that has a text layer for up to 3, and EUR 0.02 for each further shop, net of VAT, from your prepaid balance. Also two free reads of the suppliers matched to your calculation |
 | `account` | Who the calling credential is: its organization, scopes, plan and default costing environment |
 
 See [toolsets](https://arcnm.io/docs/mcp#toolsets) for every tool in each.
