@@ -192,7 +192,7 @@ leaves these three scopes unticked until you tick them.
 
 ## Tools
 
-With no extra configuration, the server lists these 18 tools. Each one carries
+With no extra configuration, the server lists these 19 tools. Each one carries
 its `readOnlyHint` and `destructiveHint`, so your client knows which calls only
 read and which ones change something, and can ask you first.
 
@@ -202,6 +202,7 @@ read and which ones change something, and can ask you first.
 |---|---|---|
 | `upload_and_quote` | Prices a new part from its CAD file in one call: a STEP file, or a DXF flat pattern with its sheet thickness and material, plus an optional PDF drawing. Uses quota only if the calculation succeeds. | write |
 | `get_upload_link` | A link to the ARCNM upload page, for a file that is on your computer. | read |
+| `presign_upload` | An upload address for one file on disk, for a client that can run a command. Free; starts nothing. | write |
 | `quote_part` | Prices a part already in ARCNM again: another lot size, material or costing environment, or several environments at once. Uses quota only if the calculation succeeds. | write |
 | `precheck_part` | Reads a CAD file the way its calculation will, before it starts: how an assembly splits into made parts, catalogue parts and parts left out, how many calculations it starts and how many your plan pays for. Free; start it with `upload_and_quote` and `precheck_id`. | write |
 | `get_precheck` | One precheck: its status and, once read, its answer. | read |
@@ -239,7 +240,7 @@ read and which ones change something, and can ask you first.
 | `list_environments` | The organization's costing environments. | read |
 | `check_quota` | The organization's remaining calculation quota. | read |
 
-None of these 18 deletes anything. More tools come in optional toolsets,
+None of these 19 deletes anything. More tools come in optional toolsets,
 listed when your client sends the `X-MCP-Toolsets` header with the toolsets it
 wants, or `all`, or when a grant names their scope (see above):
 
